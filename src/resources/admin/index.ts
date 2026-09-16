@@ -14,6 +14,7 @@ import { AdminCardResource } from "./card"
 import { AdminApiKeysResource } from "./apiKeys"
 import { AdminMeResource } from "./me"
 import { AdminAgentResource } from "./agent"
+import { AdminGameResource } from "./game"
 
 export class AdminClient {
   readonly products: AdminProductsResource
@@ -31,6 +32,7 @@ export class AdminClient {
   readonly apiKeys: AdminApiKeysResource
   readonly me: AdminMeResource
   readonly agent: AdminAgentResource
+  readonly game: AdminGameResource
 
   constructor(client: ShopG41Client) {
     this.products = new AdminProductsResource(client)
@@ -48,5 +50,6 @@ export class AdminClient {
     this.apiKeys = new AdminApiKeysResource(client)
     this.me = new AdminMeResource(client)
     this.agent = new AdminAgentResource(client)
+    this.game = new AdminGameResource(client)
   }
 }

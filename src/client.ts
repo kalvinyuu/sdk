@@ -7,6 +7,7 @@ import { CheckoutResource } from "./resources/checkout"
 import { OrdersResource } from "./resources/orders"
 import { EndpointsResource } from "./resources/endpoints"
 import { BuyingResource } from "./resources/buying"
+import { GameResource } from "./resources/game"
 import { AdminClient } from "./resources/admin/index"
 
 export interface ShopG41ClientConfig {
@@ -26,6 +27,7 @@ export class ShopG41Client {
   readonly orders: OrdersResource
   readonly endpoints: EndpointsResource
   readonly buying: BuyingResource
+  readonly game: GameResource
   readonly admin?: AdminClient
 
   private baseUrl: string
@@ -47,6 +49,7 @@ export class ShopG41Client {
     this.orders = new OrdersResource(this)
     this.endpoints = new EndpointsResource(this)
     this.buying = new BuyingResource(this)
+    this.game = new GameResource(this)
     if (config.apiKey) {
       this.admin = new AdminClient(this)
     }

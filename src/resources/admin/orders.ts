@@ -4,6 +4,7 @@ import type {
   AdminGetOrderResponse,
   AdminSimpleSuccessResponse,
   OrderStatusUpdateInput,
+  OrderTrackingUpdateInput,
 } from "../../types"
 
 export class AdminOrdersResource {
@@ -21,6 +22,16 @@ export class AdminOrdersResource {
     return this.client.request(`/api/admin/orders/${id}/status`, {
       method: "POST",
       body: JSON.stringify({ status }),
+    })
+  }
+
+  async updateTracking(
+    id: number,
+    input: OrderTrackingUpdateInput
+  ): Promise<AdminSimpleSuccessResponse> {
+    return this.client.request(`/api/admin/orders/${id}/tracking`, {
+      method: "POST",
+      body: JSON.stringify(input),
     })
   }
 }

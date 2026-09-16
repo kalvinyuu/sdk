@@ -274,6 +274,10 @@ export interface AdminOrder {
   orderDate: string
   totalAmount: number
   orderStatus: string
+  trackingNumber: string | null
+  trackingCarrier: string | null
+  trackingUrl: string | null
+  labelUrl: string | null
   items: OrderItem[]
   address: OrderAddress | null
 }
@@ -697,6 +701,12 @@ export interface AdminBannerUpdateInput {
 
 export interface OrderStatusUpdateInput {
   status: string
+}
+
+export interface OrderTrackingUpdateInput {
+  trackingNumber?: string | null
+  trackingCarrier?: string | null
+  trackingUrl?: string | null
 }
 
 export interface AdminSettingsUpdateInput {
@@ -1147,4 +1157,49 @@ export interface BuyingWatchlistCreateResponse {
 
 export interface BuyingSimpleSuccessResponse {
   success: boolean
+}
+
+// ---- Game (World of the Great Khan in-world storefronts) ----
+
+export interface GameStore {
+  subdomain: string
+  name: string
+  worldU: number
+  worldZ: number
+  icon: string | null
+}
+
+export interface ListGameStoresResponse {
+  stores: GameStore[]
+}
+
+export interface GetGameStoreProductsResponse {
+  store: { subdomain: string; name: string }
+  products: Product[]
+}
+
+export interface GameStoreBlock {
+  dx: number
+  dy: number
+  dz: number
+  id: number
+}
+
+export interface GameStorefront {
+  id: number
+  tenantId: number
+  enabled: boolean
+  worldU: number
+  worldZ: number
+  name: string | null
+  design: GameStoreBlock[]
+  designVersion: number
+}
+
+export interface SaveGameStorefrontInput {
+  enabled?: boolean
+  worldU?: number
+  worldZ?: number
+  name?: string | null
+  design?: GameStoreBlock[]
 }
