@@ -85,6 +85,30 @@ export interface PostContent {
   content?: PostContentNode[]
 }
 
+/** Who may read a post's body. */
+export type PostAccess = "public" | "members" | "paid"
+
+/** The store-wide subscription that opens every gated post. */
+export interface MembershipSettings {
+  enabled: boolean
+  name: string
+  price: number
+  interval: "day" | "week" | "month"
+  intervalCount: number
+}
+
+/** Whether the caller may read a post, and what it costs if not. */
+export interface BlogPaywall {
+  access: PostAccess
+  locked: boolean
+  unlocked: boolean
+  via: "public" | "membership" | "one_off" | "owner" | null
+  currency: string
+  /** One-off unlock price in major units, when the post is sold on its own. */
+  price: number | null
+  membership: MembershipSettings | null
+}
+
 export interface BlogPost {
   id: number
   title: string
@@ -92,10 +116,55 @@ export interface BlogPost {
   content: PostContent
   excerpt: string | null
   featuredImage: string | null
+  /** Optional lead video (YouTube/Vimeo link or a video file URL). */
+  videoUrl?: string | null
+  access?: PostAccess
+  price?: number | null
+  previewBlocks?: number
   status: "draft" | "published"
   publishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Present on public reads; absent from admin responses. */
+  paywall?: BlogPaywall
+}
+
+export interface BlogPostCheckoutInput {
+  /** Buy this post, or start the store membership. */
+  kind: "one_off" | "subscription"
+  /** Used as the Stripe receipt address for a signed-out buyer. */
+  email?: string
+}
+
+export interface BlogPostCheckoutResponse {
+  url?: string
+  sessionId?: string
+  alreadyUnlocked?: boolean
+}
+
+export interface BlogMembershipResponse {
+  membership: MembershipSettings | null
+  currency: string
+  member: boolean
+}
+
+export interface AdminBlogUnlock {
+  id: number
+  postId: number | null
+  userId: number | null
+  customerEmail: string | null
+  kind: "one_off" | "subscription"
+  status: "active" | "canceled" | "refunded"
+  amount: number
+  currency: string
+  currentPeriodEnd: string | null
+  createdAt: string
+  postTitle: string | null
+  postSlug: string | null
+}
+
+export interface ListBlogUnlocksResponse {
+  unlocks: AdminBlogUnlock[]
 }
 
 export interface CmsEntry {
@@ -189,6 +258,8 @@ export interface ListBannersResponse {
 
 export interface ListBlogResponse {
   posts: BlogPost[]
+  /** True when the caller holds an active membership. */
+  member?: boolean
 }
 
 export interface PostComment {
@@ -205,6 +276,7 @@ export interface ListCommentsResponse {
 
 export interface GetBlogResponse {
   post: BlogPost
+  paywall?: BlogPaywall
 }
 
 export interface ListCmsResponse {
@@ -836,7 +908,13 @@ export interface AdminBlogPostCreateInput {
   content: PostContent
   excerpt?: string | null
   featuredImage?: string | null
+  /** Optional lead video (YouTube/Vimeo link or a video file URL). */
+  videoUrl?: string | null
   status?: string
+  /** Paywall: everyone, members only, or sold as a one-off unlock. */
+  access?: PostAccess
+  price?: number | null
+  previewBlocks?: number
 }
 
 export interface AdminBlogPostUpdateInput {
@@ -845,7 +923,11 @@ export interface AdminBlogPostUpdateInput {
   content?: PostContent
   excerpt?: string | null
   featuredImage?: string | null
+  videoUrl?: string | null
   status?: string
+  access?: PostAccess
+  price?: number | null
+  previewBlocks?: number
 }
 
 export interface AdminIntegrationConnectInput {

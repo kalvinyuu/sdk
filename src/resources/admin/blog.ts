@@ -5,6 +5,7 @@ import type {
   AdminBlogPostCreateInput,
   AdminBlogPostUpdateInput,
   AdminSimpleSuccessResponse,
+  ListBlogUnlocksResponse,
 } from "../../types"
 
 export class AdminBlogResource {
@@ -40,5 +41,16 @@ export class AdminBlogResource {
     const fd = new FormData()
     fd.set("image", image, "upload")
     return this.client.requestMultipart("/api/admin/blog/upload", fd)
+  }
+
+  /** One-off unlocks and memberships recorded for this store. */
+  async unlocks(postId?: number): Promise<ListBlogUnlocksResponse> {
+    const qs = postId ? `?postId=${postId}` : ""
+    return this.client.request(`/api/admin/blog/unlocks${qs}`)
+  }
+
+  /** Revoke an unlock or membership (e.g. after a refund issued in Stripe). */
+  async revokeUnlock(id: number): Promise<AdminSimpleSuccessResponse> {
+    return this.client.request(`/api/admin/blog/unlocks/${id}`, { method: "DELETE" })
   }
 }
