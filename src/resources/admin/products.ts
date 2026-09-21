@@ -31,6 +31,8 @@ export class AdminProductsResource {
     if (input.imageHeight != null) fd.set("imageHeight", String(input.imageHeight))
     if (input.inUse) fd.set("inUse", "on")
     if (input.typeId != null) fd.set("typeId", String(input.typeId))
+    if (input.kind) fd.set("kind", input.kind)
+    if (input.fulfilment) fd.set("fulfilment", JSON.stringify(input.fulfilment))
     return this.client.requestMultipart("/api/admin/items", fd)
   }
 
@@ -50,6 +52,10 @@ export class AdminProductsResource {
     }
     if (input.inUse) fd.set("inUse", "on")
     if (input.cardTemplateId != null) fd.set("cardTemplateId", String(input.cardTemplateId))
+    if (input.kind) fd.set("kind", input.kind)
+    // Sent as JSON: multipart has no nested objects, and the server normalises
+    // whatever it receives against the kind.
+    if (input.fulfilment) fd.set("fulfilment", JSON.stringify(input.fulfilment))
     return this.client.requestMultipartPut(`/api/admin/products/${id}`, fd)
   }
 

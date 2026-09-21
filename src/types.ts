@@ -1,3 +1,47 @@
+/**
+ * What a listing is, and therefore how it is fulfilled. Mirrors
+ * `productKindValues` on the server; a client may talk to a server that predates
+ * a new kind, so treat an unknown string as "not understood" rather than
+ * crashing.
+ */
+export type ProductKind =
+  | "physical"
+  | "digital"
+  | "service"
+  | "food"
+  | "subscription"
+  | "booking"
+
+export type RecurringInterval = "day" | "week" | "month"
+
+/** Kind-specific settings. Only the keys for the product's own kind are used. */
+export interface FulfilmentConfig {
+  /** digital: where the customer collects the goods (`r2:<key>` presigns). */
+  assetUrl?: string
+  assetNote?: string
+  maxDownloads?: number
+  /** service/booking: how long the work or session takes. */
+  durationMinutes?: number
+  serviceMode?: "remote" | "onsite" | "async"
+  leadTimeDays?: number
+  /** food */
+  prepMinutes?: number
+  deliveryWindowMinutes?: number
+  pickupAvailable?: boolean
+  deliveryRadiusKm?: number
+  deliveryFee?: number
+  /** subscription */
+  interval?: RecurringInterval
+  intervalCount?: number
+  trialDays?: number
+  subscriptionFulfilment?: "delivery" | "digital" | "service"
+  /** booking */
+  bookingUrl?: string
+  bookSumServiceId?: number
+  bookSumResourceId?: number
+  depositPercent?: number
+}
+
 export interface Product {
   id: number
   name: string
@@ -11,6 +55,9 @@ export interface Product {
   shopBy: string
   price_id: string
   inUse: boolean
+  /** How this listing is fulfilled. Absent on servers older than the field. */
+  kind?: ProductKind
+  fulfilment?: FulfilmentConfig
   typeId: number | null
   cardTemplateId: number | null
 }
@@ -722,6 +769,10 @@ export interface AgentChatResponse {
 export interface AdminProductCreateInput {
   name: string
   slug?: string
+  /** Listing type. Defaults to "physical" on the server. */
+  kind?: ProductKind
+  /** Settings for that kind; validated server-side (e.g. a download needs a URL). */
+  fulfilment?: FulfilmentConfig
   metaTitle?: string
   metaDescription?: string
   price: number
@@ -738,6 +789,9 @@ export interface AdminProductCreateInput {
 export interface AdminProductUpdateInput {
   name: string
   slug?: string
+  /** Changing this replaces the kind's settings; omit to leave both as they are. */
+  kind?: ProductKind
+  fulfilment?: FulfilmentConfig
   metaTitle?: string
   metaDescription?: string
   hoverImage?: File | Blob

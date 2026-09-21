@@ -34,6 +34,10 @@ const { images } = await client.products.gallery(1)
 const { options, customFields, variants } = await client.products.options(1)
 ```
 
+Every product carries `kind` (`physical` | `digital` | `service` | `food` |
+`subscription` | `booking`) and the matching `fulfilment` settings, so a headless
+storefront can render the right buy button and the right questions.
+
 ### Blog
 
 ```ts
@@ -107,6 +111,39 @@ const { success } = await admin.products.create({
   image: file,           // File | Blob
   imageName: "shirt.jpg",
   typeId: 5              // optional
+})
+
+// Sell something that is not a box. `kind` decides how the order is fulfilled:
+// a download is emailed a signed link, a service collects a brief, food gets a
+// delivery window, a subscription bills on an interval, a session books a slot.
+await admin.products.create({
+  name: "Store setup",
+  price: 120,
+  shopBy: "each",
+  image: file,
+  imageName: "setup.jpg",
+  kind: "booking",
+  fulfilment: { bookingUrl: "https://cal.com/you/setup", durationMinutes: 60 }
+})
+
+await admin.products.create({
+  name: "Starter template",
+  price: 49,
+  shopBy: "each",
+  image: file,
+  imageName: "template.jpg",
+  kind: "digital",
+  fulfilment: { assetUrl: "https://cdn.example.com/template.zip", maxDownloads: 5 }
+})
+
+await admin.products.create({
+  name: "Lunch plan",
+  price: 30,
+  shopBy: "each",
+  image: file,
+  imageName: "lunch.jpg",
+  kind: "subscription",
+  fulfilment: { interval: "week", intervalCount: 1, subscriptionFulfilment: "delivery" }
 })
 
 // Update
