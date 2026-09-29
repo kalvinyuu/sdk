@@ -342,6 +342,11 @@ export interface GetAnalyticsResponse {
   analytics: SiteSettingsAnalyticsConfig[]
 }
 
+/**
+ * The ergonomic basket shape. `checkout.createSession` resolves these items
+ * against the store's public catalogue and sends {@link CartDetails} — which is
+ * what the endpoint actually accepts — so callers never handle `price_id`s.
+ */
 export interface CreateCheckoutRequest {
   items: Array<{
     productId: number
@@ -351,6 +356,38 @@ export interface CreateCheckoutRequest {
     customAttributes?: Array<{ fieldName: string; value: string }>
   }>
 }
+
+/** One line of the map `POST /api/checkout/session` accepts. */
+export interface CartLine {
+  id: string
+  /** The product's Stripe price id: what the server matches its inventory on. */
+  price_id: string
+  name: string
+  price: number
+  currency: string
+  image: string
+  quantity: number
+  product_data: {
+    data: Array<{
+      productId: number | string
+      variantId?: number | null
+      options: Array<{ optionName: string; optionValue: string; priceAdjustment: number }>
+      customAttributes: Array<{
+        fieldName: string
+        value: string
+        type: "text" | "textarea"
+        priceAdjustment: number
+      }>
+      price: number
+      scheduledFor?: string | null
+      deliveryMethod?: "delivery" | "pickup"
+    }>
+    userID?: string | null
+  }
+}
+
+/** The basket as the endpoint receives it: keyed by product id. */
+export type CartDetails = Record<string, CartLine>
 
 export interface CreateCheckoutResponse {
   sessionId: string

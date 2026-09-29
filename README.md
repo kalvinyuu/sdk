@@ -66,7 +66,11 @@ const { banners } = await client.storefront.banners()
 const { orders } = await client.orders.list()
 ```
 
-### Checkout
+### Cart and checkout
+
+There is no server-side cart: a basket lives in your app, and the endpoint
+validates it when you check out. **No API key is needed** — checkout is a public
+route, and a guest is a normal customer.
 
 ```ts
 const { url } = await client.checkout.createSession({
@@ -74,6 +78,19 @@ const { url } = await client.checkout.createSession({
 })
 // redirect to `url` for Stripe checkout
 ```
+
+`createSession` accepts either that ergonomic form or the wire form the endpoint
+actually takes (`CartDetails`, the map keyed by product id declared in
+`src/types.ts`). The items form is resolved first: the store's
+public catalogue supplies each line's Stripe `price_id` (which is what the
+server matches its inventory on), and a line that chose options has their price
+adjustments read from `GET /api/products/:id/options` — never from your request
+body. That costs up to three public requests before checkout: products,
+settings, and the options of any product whose options were chosen.
+
+The server enforces the basket on its side regardless: stock, a £0.30 minimum,
+20 items maximum, one subscription per session, and the store's tax and delivery
+settings. Orders are created by the Stripe webhook, not by this call.
 
 ### Custom endpoints
 
