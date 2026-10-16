@@ -41,10 +41,7 @@ export class BlogResource {
    * starts the store membership (which opens every gated post). Returns the
    * Stripe Checkout URL to send the buyer to.
    */
-  async checkout(
-    slug: string,
-    input: BlogPostCheckoutInput
-  ): Promise<BlogPostCheckoutResponse> {
+  async checkout(slug: string, input: BlogPostCheckoutInput): Promise<BlogPostCheckoutResponse> {
     return this.client.request(`/api/blog/posts/${slug}/checkout`, {
       method: "POST",
       body: JSON.stringify(input),

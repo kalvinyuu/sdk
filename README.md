@@ -17,7 +17,7 @@ import { ShopG41Client } from "@shopg41/sdk"
 
 const client = new ShopG41Client({
   baseUrl: "https://mystore.shopg41.com",
-  apiKey: "sk_..." // optional — needed for admin operations
+  apiKey: "sk_...", // optional — needed for admin operations
 })
 ```
 
@@ -74,7 +74,7 @@ route, and a guest is a normal customer.
 
 ```ts
 const { url } = await client.checkout.createSession({
-  items: [{ productId: 1, quantity: 2 }]
+  items: [{ productId: 1, quantity: 2 }],
 })
 // redirect to `url` for Stripe checkout
 ```
@@ -99,7 +99,7 @@ settings. Orders are created by the Stripe webhook, not by this call.
 const data = await client.endpoints.call<MyType>("/featured-products")
 const result = await client.endpoints.call("/submit", {
   method: "POST",
-  body: { name: "value" }
+  body: { name: "value" },
 })
 ```
 
@@ -110,7 +110,7 @@ Only available when `apiKey` is set:
 ```ts
 const admin = new ShopG41Client({
   baseUrl: "https://mystore.shopg41.com",
-  apiKey: "sk_a1b2c3d4e5f6a7b8"
+  apiKey: "sk_a1b2c3d4e5f6a7b8",
 }).admin
 ```
 
@@ -125,9 +125,9 @@ const { success } = await admin.products.create({
   name: "T-Shirt",
   price: 29.99,
   shopBy: "each",
-  image: file,           // File | Blob
+  image: file, // File | Blob
   imageName: "shirt.jpg",
-  typeId: 5              // optional
+  typeId: 5, // optional
 })
 
 // Sell something that is not a box. `kind` decides how the order is fulfilled:
@@ -140,7 +140,7 @@ await admin.products.create({
   image: file,
   imageName: "setup.jpg",
   kind: "booking",
-  fulfilment: { bookingUrl: "https://cal.com/you/setup", durationMinutes: 60 }
+  fulfilment: { bookingUrl: "https://cal.com/you/setup", durationMinutes: 60 },
 })
 
 await admin.products.create({
@@ -150,7 +150,7 @@ await admin.products.create({
   image: file,
   imageName: "template.jpg",
   kind: "digital",
-  fulfilment: { assetUrl: "https://cdn.example.com/template.zip", maxDownloads: 5 }
+  fulfilment: { assetUrl: "https://cdn.example.com/template.zip", maxDownloads: 5 },
 })
 
 await admin.products.create({
@@ -160,7 +160,7 @@ await admin.products.create({
   image: file,
   imageName: "lunch.jpg",
   kind: "subscription",
-  fulfilment: { interval: "week", intervalCount: 1, subscriptionFulfilment: "delivery" }
+  fulfilment: { interval: "week", intervalCount: 1, subscriptionFulfilment: "delivery" },
 })
 
 // Update
@@ -168,7 +168,7 @@ await admin.products.update(1, {
   name: "Updated",
   price: 34.99,
   shopBy: "each",
-  cardTemplateId: 3
+  cardTemplateId: 3,
 })
 
 // Delete (soft if orders exist, hard otherwise)
@@ -178,12 +178,12 @@ await admin.products.delete(1)
 const opts = await admin.products.options(1)
 await admin.products.updateOptions(1, {
   options: [{ name: "Size", values: [{ value: "S" }, { value: "M" }] }],
-  customFields: []
+  customFields: [],
 })
 
 const vars = await admin.products.variants(1)
 await admin.products.updateVariants(1, {
-  variants: [{ sku: "TSH-SM", price: 29.99, stock: 50 }]
+  variants: [{ sku: "TSH-SM", price: 29.99, stock: 50 }],
 })
 ```
 
@@ -198,8 +198,8 @@ await admin.orders.updateStatus(1, "shipped")
 ### Banners
 
 ```ts
-const { banners } = await admin.banners.list()       // active banners
-const { images } = await admin.banners.images()       // all images with products
+const { banners } = await admin.banners.list() // active banners
+const { images } = await admin.banners.images() // all images with products
 const banner = await admin.banners.get(42)
 await admin.banners.update(42, { bannerName: "Sale", isActive: true })
 await admin.banners.delete(42)
@@ -211,7 +211,7 @@ await admin.banners.delete(42)
 const { settings } = await admin.settings.get()
 await admin.settings.update({
   general: { storeName: "Acme", tagline: "..." },
-  commerce: { currency: "usd", taxEnabled: true }
+  commerce: { currency: "usd", taxEnabled: true },
 })
 ```
 
@@ -232,25 +232,25 @@ const { dataSources } = await admin.dataSources.list()
 const { success, id } = await admin.dataSources.create({
   name: "External API",
   kind: "passthrough",
-  config: { url: "https://my-api.com/hook", secret: "hmac-secret" }
+  config: { url: "https://my-api.com/hook", secret: "hmac-secret" },
 })
 
 // SQLite database
 await admin.dataSources.create({
   name: "My SQLite DB",
   kind: "sqlite",
-  config: { path: "/var/data/my-store.db" }
+  config: { path: "/var/data/my-store.db" },
 })
 
 // External Postgres
 await admin.dataSources.create({
   name: "Analytics DB",
   kind: "postgres",
-  config: { connectionString: "postgresql://..." }
+  config: { connectionString: "postgresql://..." },
 })
 
 await admin.dataSources.update(1, { enabled: false })
-const result = await admin.dataSources.test(1)   // { ok: true }
+const result = await admin.dataSources.test(1) // { ok: true }
 await admin.dataSources.delete(1)
 ```
 
@@ -262,11 +262,11 @@ const { collections } = await admin.cms.collections.list()
 const { collection } = await admin.cms.collections.get(1)
 const { success, id } = await admin.cms.collections.create({
   name: "FAQ",
-  slug: "faq",            // auto-generated if omitted
+  slug: "faq", // auto-generated if omitted
   fields: [
     { key: "question", label: "Question", type: "text" },
-    { key: "answer", label: "Answer", type: "textarea" }
-  ]
+    { key: "answer", label: "Answer", type: "textarea" },
+  ],
 })
 await admin.cms.collections.update(1, { status: "published" })
 await admin.cms.collections.delete(1)
@@ -276,7 +276,7 @@ const { entries } = await admin.cms.entries.list(1)
 const entry = await admin.cms.entries.get(1, 5)
 await admin.cms.entries.create(1, {
   data: { question: "What is this?", answer: "A store." },
-  status: "published"
+  status: "published",
 })
 await admin.cms.entries.update(1, 5, { data: { question: "Updated?" } })
 await admin.cms.entries.delete(1, 5)
@@ -290,8 +290,8 @@ await admin.endpoints.create({
   name: "Featured Products",
   path: "featured",
   method: "GET",
-  handlerKind: "collection",       // or "passthrough", "pipeline"
-  handlerConfig: { collectionId: 5 }
+  handlerKind: "collection", // or "passthrough", "pipeline"
+  handlerConfig: { collectionId: 5 },
 })
 await admin.endpoints.update(1, { enabled: false })
 await admin.endpoints.delete(1)
@@ -305,10 +305,24 @@ const { post } = await admin.blog.get(1)
 await admin.blog.create({ title: "Hello", content: { type: "doc", content: [] } })
 await admin.blog.update(1, { status: "published" })
 
+// Agents: write Markdown, convert client-side — no hand-built Tiptap JSON.
+import { markdownToTiptapDoc } from "@shopg41/sdk"
+await admin.blog.create({
+  title: "Hello again",
+  content: markdownToTiptapDoc("# Hello\n\nFirst post."),
+  status: "published",
+})
+```
+
+Blog keys work on **any blog-enabled plan** (including Site Free) — see
+`shopG41/docs/developers/mcp.md`. Blog-only keys are confined to the blog
+surface and cannot take the `admin` scope.
+
 // Upload an image for blog content
 const { url } = await admin.blog.uploadImage(file)
 await admin.blog.delete(1)
-```
+
+````
 
 ### Card templates
 
@@ -317,7 +331,7 @@ const { templates } = await admin.card.list()
 const { template } = await admin.card.create({ name: "Business Card", width: 1050, height: 600 })
 await admin.card.update(1, { design: { ... } })
 await admin.card.delete(1)
-```
+````
 
 ### Integrations
 
@@ -471,12 +485,12 @@ Pipelines let you chain multiple handlers together in sequence. Each step's outp
 
 ### Step types
 
-| Type | What it does |
-|------|-------------|
-| `collection` | Fetches published entries from a CMS collection |
-| `passthrough` | POSTs the previous step's output (`{ prev: ... }`) to an external API via a data source |
-| `function` | Calls a tenant-owned serverless function (CF Worker, Lambda, Vercel) via a data source. Same contract as passthrough — receives `{ prev }`, returns `{ result }`. |
-| `query` | Runs a SQL query against a connected Postgres or SQLite data source |
+| Type          | What it does                                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection`  | Fetches published entries from a CMS collection                                                                                                                   |
+| `passthrough` | POSTs the previous step's output (`{ prev: ... }`) to an external API via a data source                                                                           |
+| `function`    | Calls a tenant-owned serverless function (CF Worker, Lambda, Vercel) via a data source. Same contract as passthrough — receives `{ prev }`, returns `{ result }`. |
+| `query`       | Runs a SQL query against a connected Postgres or SQLite data source                                                                                               |
 
 ### Query steps
 
@@ -499,19 +513,19 @@ Query steps run SQL directly against a data source of kind `postgres` or `sqlite
 
 **Safety limits** (applied automatically, can be overridden per step):
 
-| Limit | Default | Description |
-|-------|---------|-------------|
-| `timeout` | 5000ms | Connection + query timeout |
-| `maxRows` | 1000 | `LIMIT` appended to all queries. Prevents full table scans from hogging your VPS. |
+| Limit     | Default | Description                                                                       |
+| --------- | ------- | --------------------------------------------------------------------------------- |
+| `timeout` | 5000ms  | Connection + query timeout                                                        |
+| `maxRows` | 1000    | `LIMIT` appended to all queries. Prevents full table scans from hogging your VPS. |
 
 **Supported data source kinds for queries:**
 
-| Kind | Read/Write | Notes |
-|------|-----------|-------|
-| `postgres` | Full R/W | Uses their connection string. They already have `psql` access. |
-| `sqlite` | Full R/W | Opens their file. They already have `sqlite3` CLI access. |
-| `redis` | Not yet | `query()` not implemented |
-| `passthrough` | N/A | HTTP proxy only, use the `passthrough` step type instead |
+| Kind          | Read/Write | Notes                                                          |
+| ------------- | ---------- | -------------------------------------------------------------- |
+| `postgres`    | Full R/W   | Uses their connection string. They already have `psql` access. |
+| `sqlite`      | Full R/W   | Opens their file. They already have `sqlite3` CLI access.      |
+| `redis`       | Not yet    | `query()` not implemented                                      |
+| `passthrough` | N/A        | HTTP proxy only, use the `passthrough` step type instead       |
 
 ### Full pipeline example: CMS data enriched from SQLite
 
@@ -520,14 +534,14 @@ Query steps run SQL directly against a data source of kind `postgres` or `sqlite
 await admin.dataSources.create({
   name: "Inventory DB",
   kind: "sqlite",
-  config: { path: "/var/data/inventory.db" }
+  config: { path: "/var/data/inventory.db" },
 })
 
 // 2. Create a CMS collection for product listings
 await admin.cms.collections.create({
   name: "Products",
   slug: "products",
-  fields: [{ key: "title", label: "Title", type: "text" }]
+  fields: [{ key: "title", label: "Title", type: "text" }],
 })
 
 // 3. Create the pipeline: CMS entries → enrich with SQLite data → forward to external API
@@ -539,10 +553,15 @@ await admin.endpoints.create({
   handlerConfig: {
     steps: [
       { type: "collection", collectionId: 5 },
-      { type: "query", dataSourceId: 1, sql: "SELECT * FROM inventory WHERE product_id = $1", params: ["{{prev.id}}"] },
-      { type: "passthrough", dataSourceId: 2 }
-    ]
-  }
+      {
+        type: "query",
+        dataSourceId: 1,
+        sql: "SELECT * FROM inventory WHERE product_id = $1",
+        params: ["{{prev.id}}"],
+      },
+      { type: "passthrough", dataSourceId: 2 },
+    ],
+  },
 })
 
 // 4. Call it
@@ -558,7 +577,7 @@ Function steps call tenant-owned serverless functions (CF Workers, Vercel, AWS L
 await admin.dataSources.create({
   name: "Price Converter",
   kind: "function",
-  config: { url: "https://my-worker.workers.dev", secret: "shared-secret" }
+  config: { url: "https://my-worker.workers.dev", secret: "shared-secret" },
 })
 
 // 2. Create a pipeline that fetches CMS data, then transforms it via your function
@@ -570,9 +589,9 @@ await admin.endpoints.create({
   handlerConfig: {
     steps: [
       { type: "collection", collectionId: 5 },
-      { type: "function", dataSourceId: 1 }
-    ]
-  }
+      { type: "function", dataSourceId: 1 },
+    ],
+  },
 })
 ```
 
@@ -600,10 +619,10 @@ await admin.endpoints.create({
         type: "query",
         dataSourceId: 2,
         sql: "SELECT name, price, category FROM products ORDER BY sales_count DESC",
-        maxRows: 20
-      }
-    ]
-  }
+        maxRows: 20,
+      },
+    ],
+  },
 })
 ```
 
@@ -623,6 +642,6 @@ For environments without global `fetch` (or to add logging, retries, etc.):
 const client = new ShopG41Client({
   baseUrl: "https://mystore.shopg41.com",
   apiKey: "sk_...",
-  fetch: myCustomFetch   // must match the native fetch API
+  fetch: myCustomFetch, // must match the native fetch API
 })
 ```

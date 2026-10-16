@@ -4,13 +4,7 @@
  * a new kind, so treat an unknown string as "not understood" rather than
  * crashing.
  */
-export type ProductKind =
-  | "physical"
-  | "digital"
-  | "service"
-  | "food"
-  | "subscription"
-  | "booking"
+export type ProductKind = "physical" | "digital" | "service" | "food" | "subscription" | "booking"
 
 export type RecurringInterval = "day" | "week" | "month"
 
@@ -469,6 +463,7 @@ export interface PlanInfo {
     storeLimit: number
     amountUsers: number
     applicationFeePercent: number
+    applicationFeeFixed: number
     showAds: boolean
     seoEnabled: boolean
   }

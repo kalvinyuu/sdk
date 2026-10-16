@@ -32,10 +32,7 @@ export class ProductsResource {
     return this.client.request(`/api/products/${productId}/reviews`)
   }
 
-  async createReview(
-    productId: number,
-    input: CreateReviewInput
-  ): Promise<{ review: Review }> {
+  async createReview(productId: number, input: CreateReviewInput): Promise<{ review: Review }> {
     return this.client.request(`/api/products/${productId}/reviews`, {
       method: "POST",
       body: JSON.stringify(input),
@@ -45,7 +42,7 @@ export class ProductsResource {
   async updateReview(
     productId: number,
     reviewId: number,
-    input: CreateReviewInput
+    input: CreateReviewInput,
   ): Promise<{ review: Review }> {
     return this.client.request(`/api/products/${productId}/reviews/${reviewId}`, {
       method: "PUT",
@@ -53,10 +50,7 @@ export class ProductsResource {
     })
   }
 
-  async deleteReview(
-    productId: number,
-    reviewId: number
-  ): Promise<{ success: boolean }> {
+  async deleteReview(productId: number, reviewId: number): Promise<{ success: boolean }> {
     return this.client.request(`/api/products/${productId}/reviews/${reviewId}`, {
       method: "DELETE",
     })

@@ -14,7 +14,10 @@ export class AdminIntegrationsResource {
     return this.client.request("/api/admin/integrations")
   }
 
-  async connect(provider: string, config: AdminIntegrationConnectInput): Promise<AdminConnectIntegrationResponse> {
+  async connect(
+    provider: string,
+    config: AdminIntegrationConnectInput,
+  ): Promise<AdminConnectIntegrationResponse> {
     return this.client.request(`/api/admin/integrations/${provider}/connect`, {
       method: "POST",
       body: JSON.stringify(config),

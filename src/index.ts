@@ -8,6 +8,7 @@ export {
   type ResolvedAdjustments,
 } from "./cart"
 export * from "./types"
+export { markdownToTiptapDoc } from "./markdown"
 export {
   ShopG41Error,
   ShopG41AuthError,

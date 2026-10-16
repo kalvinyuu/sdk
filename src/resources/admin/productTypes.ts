@@ -25,7 +25,10 @@ export class AdminProductTypesResource {
     })
   }
 
-  async update(id: number, input: AdminProductTypeUpdateInput): Promise<AdminGetProductTypeResponse> {
+  async update(
+    id: number,
+    input: AdminProductTypeUpdateInput,
+  ): Promise<AdminGetProductTypeResponse> {
     return this.client.request(`/api/admin/product-types/${id}`, {
       method: "PUT",
       body: JSON.stringify(input),
@@ -37,6 +40,8 @@ export class AdminProductTypesResource {
   }
 
   async applyToProduct(typeId: number, productId: number): Promise<AdminSimpleSuccessResponse> {
-    return this.client.request(`/api/admin/product-types/${typeId}/apply/${productId}`, { method: "POST" })
+    return this.client.request(`/api/admin/product-types/${typeId}/apply/${productId}`, {
+      method: "POST",
+    })
   }
 }

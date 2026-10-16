@@ -18,7 +18,10 @@ export class AdminOrdersResource {
     return this.client.request(`/api/admin/orders/${id}`)
   }
 
-  async updateStatus(id: number, status: string): Promise<AdminSimpleSuccessResponse & { status: string }> {
+  async updateStatus(
+    id: number,
+    status: string,
+  ): Promise<AdminSimpleSuccessResponse & { status: string }> {
     return this.client.request(`/api/admin/orders/${id}/status`, {
       method: "POST",
       body: JSON.stringify({ status }),
@@ -27,7 +30,7 @@ export class AdminOrdersResource {
 
   async updateTracking(
     id: number,
-    input: OrderTrackingUpdateInput
+    input: OrderTrackingUpdateInput,
   ): Promise<AdminSimpleSuccessResponse> {
     return this.client.request(`/api/admin/orders/${id}/tracking`, {
       method: "POST",

@@ -23,14 +23,19 @@ export class AdminCmsResource {
       return this.client.request(`/api/admin/cms/collections/${id}`)
     },
 
-    create: async (input: AdminCmsCollectionCreateInput): Promise<{ success: boolean; id: number }> => {
+    create: async (
+      input: AdminCmsCollectionCreateInput,
+    ): Promise<{ success: boolean; id: number }> => {
       return this.client.request("/api/admin/cms/collections", {
         method: "POST",
         body: JSON.stringify(input),
       })
     },
 
-    update: async (id: number, input: AdminCmsCollectionUpdateInput): Promise<AdminSimpleSuccessResponse> => {
+    update: async (
+      id: number,
+      input: AdminCmsCollectionUpdateInput,
+    ): Promise<AdminSimpleSuccessResponse> => {
       return this.client.request(`/api/admin/cms/collections/${id}`, {
         method: "PUT",
         body: JSON.stringify(input),
@@ -51,14 +56,21 @@ export class AdminCmsResource {
       return this.client.request(`/api/admin/cms/collections/${collectionId}/entries/${entryId}`)
     },
 
-    create: async (collectionId: number, input: AdminCmsEntryCreateInput): Promise<{ success: boolean; id: number }> => {
+    create: async (
+      collectionId: number,
+      input: AdminCmsEntryCreateInput,
+    ): Promise<{ success: boolean; id: number }> => {
       return this.client.request(`/api/admin/cms/collections/${collectionId}/entries`, {
         method: "POST",
         body: JSON.stringify(input),
       })
     },
 
-    update: async (collectionId: number, entryId: number, input: AdminCmsEntryUpdateInput): Promise<AdminSimpleSuccessResponse> => {
+    update: async (
+      collectionId: number,
+      entryId: number,
+      input: AdminCmsEntryUpdateInput,
+    ): Promise<AdminSimpleSuccessResponse> => {
       return this.client.request(`/api/admin/cms/collections/${collectionId}/entries/${entryId}`, {
         method: "PUT",
         body: JSON.stringify(input),
@@ -66,7 +78,9 @@ export class AdminCmsResource {
     },
 
     delete: async (collectionId: number, entryId: number): Promise<AdminSimpleSuccessResponse> => {
-      return this.client.request(`/api/admin/cms/collections/${collectionId}/entries/${entryId}`, { method: "DELETE" })
+      return this.client.request(`/api/admin/cms/collections/${collectionId}/entries/${entryId}`, {
+        method: "DELETE",
+      })
     },
   }
 }

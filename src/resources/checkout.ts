@@ -28,9 +28,7 @@ export class CheckoutResource {
    * options) rather than sent as-is. No API key is needed: checkout is a public
    * route, and a guest is a normal customer.
    */
-  async createSession(
-    data: CreateCheckoutRequest | CartDetails
-  ): Promise<CreateCheckoutResponse> {
+  async createSession(data: CreateCheckoutRequest | CartDetails): Promise<CreateCheckoutResponse> {
     const body = isItemsRequest(data) ? await this.buildCart(data) : data
     return this.client.request("/api/checkout/session", {
       method: "POST",

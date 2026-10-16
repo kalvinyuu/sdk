@@ -34,7 +34,9 @@ export interface ResolvedAdjustments {
 const optionKey = (optionName: string, optionValue: string) => `${optionName}\u0000${optionValue}`
 
 /** Index a product's options/custom fields for pricing a line. */
-export function resolvedAdjustments(options: OptionsResponse | null | undefined): ResolvedAdjustments {
+export function resolvedAdjustments(
+  options: OptionsResponse | null | undefined,
+): ResolvedAdjustments {
   const resolved: ResolvedAdjustments = { options: new Map(), fields: new Map() }
   for (const option of options?.options ?? []) {
     for (const value of option.values ?? []) {
@@ -61,7 +63,7 @@ export function cartDetailsFromItems(
     currency: string
     /** Per-product adjustments, keyed by product id. */
     adjustments?: Record<number, ResolvedAdjustments>
-  }
+  },
 ): CartDetails {
   const currency = (opts.currency || "gbp").toLowerCase()
   const cart: CartDetails = {}
@@ -73,7 +75,7 @@ export function cartDetailsFromItems(
     }
     if (!product.price_id) {
       throw new Error(
-        `checkout: "${product.name}" has no Stripe price yet, so it cannot be paid for`
+        `checkout: "${product.name}" has no Stripe price yet, so it cannot be paid for`,
       )
     }
 
@@ -81,8 +83,7 @@ export function cartDetailsFromItems(
     const options = (item.options ?? []).map((choice) => ({
       optionName: choice.optionName,
       optionValue: choice.optionValue,
-      priceAdjustment:
-        resolved?.options.get(optionKey(choice.optionName, choice.optionValue)) ?? 0,
+      priceAdjustment: resolved?.options.get(optionKey(choice.optionName, choice.optionValue)) ?? 0,
     }))
     const customAttributes = (item.customAttributes ?? []).map((choice) => ({
       fieldName: choice.fieldName,
@@ -121,7 +122,7 @@ export function cartDetailsFromItems(
 
 /** Whether a `createSession` argument is the ergonomic shape rather than a map. */
 export function isItemsRequest(
-  data: CreateCheckoutRequest | CartDetails
+  data: CreateCheckoutRequest | CartDetails,
 ): data is CreateCheckoutRequest {
   return Array.isArray((data as CreateCheckoutRequest).items)
 }

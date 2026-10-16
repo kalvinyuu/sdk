@@ -1,8 +1,5 @@
 import type { ShopG41Client } from "../client"
-import type {
-  ListGameStoresResponse,
-  GetGameStoreProductsResponse,
-} from "../types"
+import type { ListGameStoresResponse, GetGameStoreProductsResponse } from "../types"
 
 export class GameResource {
   constructor(private client: ShopG41Client) {}
@@ -14,8 +11,6 @@ export class GameResource {
 
   /** A storefront's real product catalogue by tenant subdomain. */
   async storeProducts(subdomain: string): Promise<GetGameStoreProductsResponse> {
-    return this.client.request(
-      `/api/game/stores/${encodeURIComponent(subdomain)}/products`
-    )
+    return this.client.request(`/api/game/stores/${encodeURIComponent(subdomain)}/products`)
   }
 }

@@ -72,11 +72,7 @@ export class ShopG41Client {
     return this.send<T>(this.buyingBaseUrl, path, options)
   }
 
-  private async send<T>(
-    baseUrl: string,
-    path: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private async send<T>(baseUrl: string, path: string, options: RequestInit = {}): Promise<T> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...(options.headers as Record<string, string> | undefined),

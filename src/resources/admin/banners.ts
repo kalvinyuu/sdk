@@ -22,7 +22,10 @@ export class AdminBannersResource {
     return this.client.request(`/api/admin/banners/${imageId}`)
   }
 
-  async update(imageId: number, input: AdminBannerUpdateInput): Promise<AdminSimpleSuccessResponse> {
+  async update(
+    imageId: number,
+    input: AdminBannerUpdateInput,
+  ): Promise<AdminSimpleSuccessResponse> {
     const fd = new FormData()
     fd.set("bannerName", input.bannerName)
     if (input.image) {

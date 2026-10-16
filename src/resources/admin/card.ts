@@ -24,7 +24,10 @@ export class AdminCardResource {
     })
   }
 
-  async update(id: number, input: AdminCardTemplateUpdateInput): Promise<AdminGetCardTemplateResponse> {
+  async update(
+    id: number,
+    input: AdminCardTemplateUpdateInput,
+  ): Promise<AdminGetCardTemplateResponse> {
     return this.client.request(`/api/card/admin/templates/${id}`, {
       method: "PUT",
       body: JSON.stringify(input),

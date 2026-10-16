@@ -43,7 +43,7 @@ export class BuyingResource {
 
   getMarket(
     id: number,
-    opts: { condition?: string; currency?: string } = {}
+    opts: { condition?: string; currency?: string } = {},
   ): Promise<BuyingMarketResponse> {
     const params = new URLSearchParams()
     if (opts.condition) params.set("condition", opts.condition)
@@ -63,9 +63,7 @@ export class BuyingResource {
     return this.client.requestBuying("/api/buying/watchlists")
   }
 
-  createWatchlist(
-    input: BuyingWatchlistCreateInput
-  ): Promise<BuyingWatchlistCreateResponse> {
+  createWatchlist(input: BuyingWatchlistCreateInput): Promise<BuyingWatchlistCreateResponse> {
     return this.client.requestBuying("/api/buying/watchlists", {
       method: "POST",
       body: JSON.stringify(input),
