@@ -28,9 +28,7 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
   }
 
   const inline = (text: string): Node[] => {
-    const parts = text
-      .split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g)
-      .filter((p) => p !== "")
+    const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).filter((p) => p !== "")
     return parts.map((p) => {
       const bold = p.match(/^\*\*(.+)\*\*$/)
       if (bold) return { type: "text", text: bold[1], marks: [{ type: "bold" }] } as Node
