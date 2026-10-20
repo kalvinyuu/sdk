@@ -18,9 +18,9 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
   const flushList = () => {
     if (listItems.length === 0) return
     content.push({
-      type: "bullet_list",
+      type: "bulletList",
       content: listItems.map((item) => ({
-        type: "list_item",
+        type: "listItem",
         content: [{ type: "paragraph", content: item }],
       })),
     } as Node)
@@ -28,10 +28,20 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
   }
 
   const inline = (text: string): Node[] => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/g).filter((p) => p !== "")
+    const parts = text
+      .split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g)
+      .filter((p) => p !== "")
     return parts.map((p) => {
       const bold = p.match(/^\*\*(.+)\*\*$/)
       if (bold) return { type: "text", text: bold[1], marks: [{ type: "bold" }] } as Node
+      const link = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+      if (link) {
+        return {
+          type: "text",
+          text: link[1],
+          marks: [{ type: "link", attrs: { href: link[2] } }],
+        } as Node
+      }
       return { type: "text", text: p } as Node
     })
   }
@@ -40,7 +50,7 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
     if (line.trim().startsWith("```")) {
       if (inCode) {
         content.push({
-          type: "code_block",
+          type: "codeBlock",
           content: [{ type: "text", text: codeLines.join("\n") }],
         } as Node)
         codeLines = []
@@ -63,6 +73,16 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
         type: "heading",
         attrs: { level: heading[1]!.length },
         content: inline(heading[2]!.trim()),
+      } as Node)
+      continue
+    }
+
+    const image = line.match(/^\s*!\[([^\]]*)\]\((\S+)\)\s*$/)
+    if (image) {
+      flushList()
+      content.push({
+        type: "image",
+        attrs: { src: image[2]!, alt: image[1]! },
       } as Node)
       continue
     }
@@ -94,7 +114,7 @@ export function markdownToTiptapDoc(markdown: string): PostContent {
   flushList()
   if (inCode) {
     content.push({
-      type: "code_block",
+      type: "codeBlock",
       content: [{ type: "text", text: codeLines.join("\n") }],
     } as Node)
   }
