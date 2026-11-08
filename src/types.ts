@@ -54,6 +54,12 @@ export interface Product {
   fulfilment?: FulfilmentConfig
   typeId: number | null
   cardTemplateId: number | null
+  /**
+   * Aspect ratio of the listing's media (`width / height` of its poster image).
+   * Null when the URL matches no stored image. Lets a client size a card to
+   * the photo itself — a justified grid — without measuring it in the browser.
+   */
+  mediaAspect?: number | null
 }
 
 export interface ProductImage {
