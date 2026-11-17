@@ -225,6 +225,7 @@ export interface OrderItem {
   id: number
   specificItemId: number
   price: number
+  quantity: number
   selectedOptions: { optionName: string; optionValue: string; priceAdjustment: number }[]
   customAttributes: { fieldName: string; type: string; value: string; priceAdjustment: number }[]
   message: string | null
@@ -245,6 +246,15 @@ export interface Order {
   id: number
   orderDate: string
   totalAmount: number
+  /** ISO currency the order was charged in. */
+  currency: string
+  /** Stripe Tax collected, minor units. */
+  taxAmount: number
+  /** Cumulative amount refunded, minor units. */
+  refundedAmount: number
+  refundedAt: string | null
+  discountCode: string | null
+  discountAmount: number
   orderStatus: string
   items: OrderItem[]
   address: OrderAddress | null
@@ -427,8 +437,16 @@ export interface AdminImage {
 
 export interface AdminOrder {
   id: number
+  /** Imported orders have no Stripe charge and cannot be refunded here. */
+  externalRef: string | null
   orderDate: string
   totalAmount: number
+  /** ISO currency the order was charged in. */
+  currency: string
+  /** Total in the store's base currency (minor units); null for legacy rows. */
+  totalBase: number | null
+  refundedAmount: number
+  refundedAt: string | null
   orderStatus: string
   trackingNumber: string | null
   trackingCarrier: string | null
