@@ -3,9 +3,6 @@
   "version": "0.1.0",
   "description": "Typed JavaScript/TypeScript SDK for the shopG41 store platform",
   "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
   "files": [
     "dist"
   ],
@@ -19,6 +16,9 @@
       "import": "./dist/sdk.js",
       "require": "./dist/sdk.umd.cjs"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json"
