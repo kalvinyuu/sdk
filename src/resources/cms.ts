@@ -5,10 +5,10 @@ export class CmsResource {
   constructor(private client: ShopG41Client) {}
 
   async list(collection: string): Promise<ListCmsResponse> {
-    return this.client.request(`/api/cms/${collection}`)
+    return this.client.request(`/api/cms/${encodeURIComponent(collection)}`)
   }
 
   async get(collection: string, entryId: number): Promise<GetCmsResponse> {
-    return this.client.request(`/api/cms/${collection}/${entryId}`)
+    return this.client.request(`/api/cms/${encodeURIComponent(collection)}/${entryId}`)
   }
 }

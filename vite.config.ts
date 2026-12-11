@@ -1,11 +1,10 @@
 import { defineConfig } from "vite"
-import { resolve } from "path"
 
 export default defineConfig({
   build: {
-    emptyOutDir: false,
+    emptyOutDir: true,
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
+      entry: new URL("./src/index.ts", import.meta.url).pathname,
       name: "ShopG41",
       fileName: (format) => {
         if (format === "es") return "sdk.js"

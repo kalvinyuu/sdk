@@ -17,15 +17,15 @@ export class BlogResource {
   }
 
   async get(slug: string): Promise<GetBlogResponse> {
-    return this.client.request(`/api/blog/posts/${slug}`)
+    return this.client.request(`/api/blog/posts/${encodeURIComponent(slug)}`)
   }
 
   async comments(slug: string): Promise<ListCommentsResponse> {
-    return this.client.request(`/api/blog/posts/${slug}/comments`)
+    return this.client.request(`/api/blog/posts/${encodeURIComponent(slug)}/comments`)
   }
 
   async createComment(slug: string, input: { body: string }): Promise<{ comment: PostComment }> {
-    return this.client.request(`/api/blog/posts/${slug}/comments`, {
+    return this.client.request(`/api/blog/posts/${encodeURIComponent(slug)}/comments`, {
       method: "POST",
       body: JSON.stringify(input),
     })
@@ -42,7 +42,7 @@ export class BlogResource {
    * Stripe Checkout URL to send the buyer to.
    */
   async checkout(slug: string, input: BlogPostCheckoutInput): Promise<BlogPostCheckoutResponse> {
-    return this.client.request(`/api/blog/posts/${slug}/checkout`, {
+    return this.client.request(`/api/blog/posts/${encodeURIComponent(slug)}/checkout`, {
       method: "POST",
       body: JSON.stringify(input),
     })

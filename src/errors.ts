@@ -45,6 +45,22 @@ export class ShopG41ServerError extends ShopG41Error {
 }
 
 export function buildError(status: number, body?: unknown): ShopG41Error {
+  const err = errorFor(status, body)
+  const message = messageOf(body)
+  if (message) err.message = message
+  return err
+}
+
+/** The server's `{ error }` text, so `e.message` is the reason, not the status class. */
+function messageOf(body: unknown): string | undefined {
+  if (body && typeof body === "object" && "error" in body) {
+    const message = (body as { error?: unknown }).error
+    if (typeof message === "string" && message.trim()) return message
+  }
+  return undefined
+}
+
+function errorFor(status: number, body?: unknown): ShopG41Error {
   switch (status) {
     case 400:
       return new ShopG41ValidationError(body)

@@ -1,4 +1,4 @@
-import { buildError, ShopG41Error } from "./errors"
+import { buildError } from "./errors"
 import { ProductsResource } from "./resources/products"
 import { BlogResource } from "./resources/blog"
 import { CmsResource } from "./resources/cms"
@@ -8,13 +8,18 @@ import { OrdersResource } from "./resources/orders"
 import { EndpointsResource } from "./resources/endpoints"
 import { BuyingResource } from "./resources/buying"
 import { GameResource } from "./resources/game"
-import { AdminClient } from "./resources/admin/index"
+import { AuthResource } from "./resources/auth"
 
 export interface ShopG41ClientConfig {
   baseUrl: string
   /** Base URL of the crowio buying service; defaults to baseUrl. */
   buyingBaseUrl?: string
   apiKey?: string
+  /**
+   * Store subdomain (or tenant id) when calling the platform host instead of
+   * the store's own host. Sent as `x-tenant`, like the raw API.
+   */
+  tenant?: string
   fetch?: typeof fetch
 }
 
@@ -28,17 +33,20 @@ export class ShopG41Client {
   readonly endpoints: EndpointsResource
   readonly buying: BuyingResource
   readonly game: GameResource
-  readonly admin?: AdminClient
+  readonly auth: AuthResource
 
   private baseUrl: string
   private buyingBaseUrl: string
   private apiKey?: string
+  private tenant?: string
+  private bearerToken?: string
   private fetchFn: typeof fetch
 
   constructor(config: ShopG41ClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/, "")
     this.buyingBaseUrl = (config.buyingBaseUrl ?? config.baseUrl).replace(/\/+$/, "")
     this.apiKey = config.apiKey
+    this.tenant = config.tenant
     this.fetchFn = config.fetch ?? fetch
 
     this.products = new ProductsResource(this)
@@ -50,9 +58,7 @@ export class ShopG41Client {
     this.endpoints = new EndpointsResource(this)
     this.buying = new BuyingResource(this)
     this.game = new GameResource(this)
-    if (config.apiKey) {
-      this.admin = new AdminClient(this)
-    }
+    this.auth = new AuthResource(this)
   }
 
   /**
@@ -61,6 +67,14 @@ export class ShopG41Client {
    */
   use<T>(factory: (client: ShopG41Client) => T): T {
     return factory(this)
+  }
+
+  /**
+   * Store a shopper session token (from `auth.signIn`/`auth.signUp`) and send
+   * it as `Authorization: Bearer`. `null` clears it.
+   */
+  setToken(token: string | null): void {
+    this.bearerToken = token || undefined
   }
 
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -72,22 +86,44 @@ export class ShopG41Client {
     return this.send<T>(this.buyingBaseUrl, path, options)
   }
 
-  private async send<T>(baseUrl: string, path: string, options: RequestInit = {}): Promise<T> {
+  /** A successful response with its headers — `auth` reads `set-auth-token`. */
+  async requestResponse(path: string, options: RequestInit = {}): Promise<Response> {
+    const headers = this.headersFor(!!this.apiKey || !!this.bearerToken, options)
+    if (!this.apiKey && !this.bearerToken) {
+      ;(options as Record<string, unknown>).credentials = "include"
+    }
+    const response = await this.fetchFn(`${this.baseUrl}${path}`, { ...options, headers })
+    if (!response.ok) {
+      let body: unknown
+      try {
+        body = await response.json()
+      } catch {
+        body = await response.text()
+      }
+      throw buildError(response.status, body)
+    }
+    return response
+  }
+
+  private headersFor(withAuth: boolean, options: RequestInit): Record<string, string> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...(options.headers as Record<string, string> | undefined),
     }
+    const token = this.bearerToken ?? this.apiKey
+    if (withAuth && token) headers["Authorization"] = `Bearer ${token}`
+    if (this.tenant) headers["x-tenant"] = this.tenant
+    return headers
+  }
 
-    if (this.apiKey) {
-      headers["Authorization"] = `Bearer ${this.apiKey}`
-    }
-
-    if (!this.apiKey) {
+  private async send<T>(baseUrl: string, path: string, options: RequestInit = {}): Promise<T> {
+    // The shopper token belongs to this store only; never forward it to crowio.
+    const headers = this.headersFor(baseUrl === this.baseUrl, options)
+    if (!this.apiKey && !this.bearerToken && baseUrl === this.baseUrl) {
       ;(options as Record<string, unknown>).credentials = "include"
     }
 
-    const url = `${baseUrl}${path}`
-    const response = await this.fetchFn(url, { ...options, headers })
+    const response = await this.fetchFn(`${baseUrl}${path}`, { ...options, headers })
 
     if (!response.ok) {
       let body: unknown
@@ -111,6 +147,9 @@ export class ShopG41Client {
     const headers: Record<string, string> = {}
     if (this.apiKey) {
       headers["Authorization"] = `Bearer ${this.apiKey}`
+    }
+    if (this.tenant) {
+      headers["x-tenant"] = this.tenant
     }
 
     const url = `${this.baseUrl}${path}`
@@ -137,6 +176,9 @@ export class ShopG41Client {
     const headers: Record<string, string> = {}
     if (this.apiKey) {
       headers["Authorization"] = `Bearer ${this.apiKey}`
+    }
+    if (this.tenant) {
+      headers["x-tenant"] = this.tenant
     }
 
     const url = `${this.baseUrl}${path}`

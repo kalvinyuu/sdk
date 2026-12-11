@@ -1,5 +1,4 @@
 export { ShopG41Client, type ShopG41ClientConfig } from "./client"
-export { AdminClient } from "./resources/admin/index"
 export {
   cartDetailsFromItems,
   isItemsRequest,

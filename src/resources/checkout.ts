@@ -1,6 +1,6 @@
 import type { ShopG41Client } from "../client"
 import type {
-  CartDetails,
+  CheckoutSessionBody,
   CreateCheckoutRequest,
   CreateCheckoutResponse,
   GetSettingsResponse,
@@ -28,7 +28,9 @@ export class CheckoutResource {
    * options) rather than sent as-is. No API key is needed: checkout is a public
    * route, and a guest is a normal customer.
    */
-  async createSession(data: CreateCheckoutRequest | CartDetails): Promise<CreateCheckoutResponse> {
+  async createSession(
+    data: CreateCheckoutRequest | CheckoutSessionBody,
+  ): Promise<CreateCheckoutResponse> {
     const body = isItemsRequest(data) ? await this.buildCart(data) : data
     return this.client.request("/api/checkout/session", {
       method: "POST",
@@ -37,7 +39,7 @@ export class CheckoutResource {
   }
 
   /** Resolve the ergonomic item shape into the map the endpoint accepts. */
-  private async buildCart(request: CreateCheckoutRequest): Promise<CartDetails> {
+  private async buildCart(request: CreateCheckoutRequest): Promise<CheckoutSessionBody> {
     const [{ products }, settings] = await Promise.all([
       this.client.products.list(),
       this.client.storefront.settings().catch(() => null),
@@ -56,10 +58,18 @@ export class CheckoutResource {
       adjustments[item.productId] = resolvedAdjustments(options)
     }
 
-    return cartDetailsFromItems(request.items, products as Product[], {
-      currency: currencyOf(settings),
+    const cart = cartDetailsFromItems(request.items, products as Product[], {
+      currency: request.currency ?? currencyOf(settings),
       adjustments,
     })
+
+    return {
+      ...cart,
+      ...(request.discountCode ? { discountCode: request.discountCode } : {}),
+      ...(request.paymentMethod ? { paymentMethod: request.paymentMethod } : {}),
+      ...(request.currency ? { currency: request.currency } : {}),
+      ...(request.source ? { source: request.source } : {}),
+    }
   }
 }
 

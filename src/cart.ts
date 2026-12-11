@@ -1,6 +1,7 @@
 import type {
   CartDetails,
   CartLine,
+  CheckoutSessionBody,
   CreateCheckoutRequest,
   Product,
   OptionsResponse,
@@ -93,7 +94,11 @@ export function cartDetailsFromItems(
     }))
 
     const quantity = Math.max(1, Math.floor(item.quantity) || 1)
-    const key = String(product.id)
+    // A product can appear twice with different options; the map is keyed by
+    // product id, so a repeat line needs its own key or it silently replaces
+    // the first (the server prices by `price_id`, not by this key).
+    let key = String(product.id)
+    for (let n = 2; cart[key]; n++) key = `${product.id}:${n}`
     const line: CartLine = {
       id: key,
       price_id: product.price_id,
@@ -110,6 +115,8 @@ export function cartDetailsFromItems(
             options,
             customAttributes,
             price: product.price,
+            ...(item.scheduledFor ? { scheduledFor: item.scheduledFor } : {}),
+            ...(item.deliveryMethod ? { deliveryMethod: item.deliveryMethod } : {}),
           },
         ],
       },
@@ -122,7 +129,7 @@ export function cartDetailsFromItems(
 
 /** Whether a `createSession` argument is the ergonomic shape rather than a map. */
 export function isItemsRequest(
-  data: CreateCheckoutRequest | CartDetails,
+  data: CreateCheckoutRequest | CheckoutSessionBody,
 ): data is CreateCheckoutRequest {
   return Array.isArray((data as CreateCheckoutRequest).items)
 }
